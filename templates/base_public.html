@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Lumina Salon{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --clr-primary:   #c9a96e;
+      --clr-primary-d: #a8843e;
+      --clr-dark:      #1a1a2e;
+      --clr-surface:   #f8f5f0;
+      --clr-white:     #ffffff;
+      --clr-text:      #2d2d2d;
+      --clr-muted:     #7a7a8c;
+      --clr-border:    #e8e0d5;
+      --clr-success:   #2d8653;
+      --clr-danger:    #c0392b;
+      --clr-warning:   #e67e22;
+      --radius:        10px;
+      --shadow:        0 2px 20px rgba(0,0,0,.08);
+      --transition:    .2s ease;
+    }
+
+    body { font-family: 'Inter', sans-serif; background: var(--clr-surface); color: var(--clr-text); line-height: 1.6; min-height: 100vh; }
+    a { color: var(--clr-primary); text-decoration: none; }
+    a:hover { color: var(--clr-primary-d); }
+
+    .pub-nav {
+      background: var(--clr-dark);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .pub-nav .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--clr-primary); font-weight: 600; }
+    .pub-nav ul { list-style: none; display: flex; gap: 2rem; }
+    .pub-nav ul a { color: #ccc; font-size: .9rem; letter-spacing: .5px; transition: color var(--transition); }
+    .pub-nav ul a:hover { color: var(--clr-primary); }
+    .pub-nav .btn-book { background: var(--clr-primary); color: var(--clr-dark); padding: .5rem 1.25rem; border-radius: 6px; font-weight: 600; font-size: .875rem; transition: background var(--transition); }
+    .pub-nav .btn-book:hover { background: var(--clr-primary-d); color: var(--clr-white); }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+    .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1.2rem; border-radius: 6px; font-size: .875rem; font-weight: 500; cursor: pointer; transition: all var(--transition); border: none; }
+    .btn-primary { background: var(--clr-primary); color: var(--clr-dark); }
+    .btn-primary:hover { background: var(--clr-primary-d); }
+
+    .alert { padding: .85rem 1.2rem; border-radius: 6px; margin-bottom: 1.5rem; font-size: .875rem; }
+    .alert-success { background: #e6f4ea; color: var(--clr-success); border-left: 4px solid var(--clr-success); }
+    .alert-error   { background: #fce8e6; color: var(--clr-danger);  border-left: 4px solid var(--clr-danger); }
+
+    .form-control { width: 100%; padding: .65rem .9rem; border: 1.5px solid var(--clr-border); border-radius: 6px; font-size: .9rem; font-family: inherit; background: var(--clr-white); transition: border-color var(--transition); }
+    .form-control:focus { outline: none; border-color: var(--clr-primary); }
+    .form-error { font-size: .8rem; color: var(--clr-danger); margin-top: .3rem; }
+
+    .slot-grid { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+    .slot-btn { padding: .5rem 1rem; border: 1.5px solid var(--clr-border); border-radius: 6px; background: var(--clr-white); cursor: pointer; font-size: .875rem; font-family: inherit; transition: all var(--transition); }
+    .slot-btn:hover { border-color: var(--clr-primary); color: var(--clr-primary); }
+    .slot-btn.selected { background: var(--clr-primary); border-color: var(--clr-primary); color: var(--clr-dark); font-weight: 600; }
+    .slot-loading, .slot-empty { color: var(--clr-muted); font-size: .875rem; padding: .5rem 0; }
+
+    .mt-4 { margin-top: 1rem; }
+    .w-full { width: 100%; }
+    .text-muted { color: var(--clr-muted); }
+
+    {% block extra_style %}{% endblock %}
+  </style>
+</head>
+<body>
+  <nav class="pub-nav">
+    <a href="{% url 'home' %}" class="logo">✦ Lumina</a>
+    <ul>
+      <li><a href="{% url 'home' %}">Home</a></li>
+      <li><a href="{% url 'services' %}">Services</a></li>
+    </ul>
+    <a href="{% url 'book' %}" class="btn-book">Book Now</a>
+  </nav>
+
+  {% for msg in messages %}
+    <div class="container mt-4">
+      <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+    </div>
+  {% endfor %}
+
+  {% block content %}{% endblock %}
+
+  <footer style="background:var(--clr-dark);color:#888;text-align:center;padding:2rem;margin-top:4rem;font-size:.875rem;">
+    &copy; 2025 Lumina Salon &mdash; All rights reserved.
+  </footer>
+</body>
+</html>

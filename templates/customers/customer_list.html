@@ -1,0 +1,31 @@
+{% extends "base_admin.html" %}
+{% block title %}Customers — Lumina{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Customers</h1><p>Auto-populated from bookings</p></div>
+<form method="GET" style="margin-bottom:1.5rem;display:flex;gap:.75rem;">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search by name or phone..." class="form-control" style="max-width:300px;">
+  <button type="submit" class="btn btn-primary">Search</button>
+  {% if query %}<a href="{% url 'customer_list' %}" class="btn btn-outline">Clear</a>{% endif %}
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Phone</th><th>Visits</th><th>Total Spent</th><th>Last Visit</th><th></th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.phone }}</td>
+          <td>{{ c.total_visits }}</td>
+          <td>₹{{ c.total_spent }}</td>
+          <td>{{ c.last_visit|date:"d M Y"|default:"—" }}</td>
+          <td><a href="{% url 'customer_detail' c.pk %}" class="btn btn-outline btn-sm">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:var(--clr-muted);padding:2rem;">No customers yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

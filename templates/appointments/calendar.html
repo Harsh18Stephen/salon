@@ -1,0 +1,133 @@
+{% extends "base_admin.html" %}
+{% block title %}Calendar — Lumina{% endblock %}
+
+{% block extra_style %}
+#calendar-wrap {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+/* FullCalendar overrides */
+.fc .fc-toolbar-title { font-size: 1.2rem; font-weight: 700; }
+.fc .fc-button-primary {
+  background: var(--clr-dark) !important;
+  border-color: var(--clr-dark) !important;
+  font-size: .8rem;
+}
+.fc .fc-button-primary:hover {
+  background: var(--clr-primary) !important;
+  border-color: var(--clr-primary) !important;
+  color: var(--clr-dark) !important;
+}
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  background: var(--clr-primary) !important;
+  border-color: var(--clr-primary) !important;
+  color: var(--clr-dark) !important;
+}
+.fc-event { cursor: pointer; font-size: .78rem; padding: 1px 3px; }
+.fc-timegrid-slot { height: 2rem !important; }
+.fc-col-header-cell { background: var(--clr-surface); }
+.fc-day-today { background: rgba(201,169,110,.06) !important; }
+
+/* Tooltip */
+#cal-tooltip {
+  position: fixed;
+  background: var(--clr-dark);
+  color: white;
+  border-radius: 8px;
+  padding: .75rem 1rem;
+  font-size: .8rem;
+  line-height: 1.6;
+  pointer-events: none;
+  z-index: 9999;
+  max-width: 220px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.3);
+  display: none;
+}
+#cal-tooltip .tip-service { color: var(--clr-primary); font-weight: 600; font-size: .85rem; }
+#cal-tooltip .tip-status { display: inline-block; margin-top: .25rem; padding: .15rem .5rem; border-radius: 20px; background: rgba(255,255,255,.15); font-size: .75rem; }
+{% endblock %}
+
+{% block content %}
+<div class="page-header flex justify-between items-center">
+  <div>
+    <h1>Calendar</h1>
+    <p>Visual appointment overview</p>
+  </div>
+  <a href="{% url 'appointment_list' %}" class="btn btn-outline">List View</a>
+</div>
+
+<div id="calendar-wrap">
+  <div id="calendar"></div>
+</div>
+
+<div id="cal-tooltip"></div>
+
+<!-- FullCalendar from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/6.1.11/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const calendarEl = document.getElementById('calendar');
+  const tooltip    = document.getElementById('cal-tooltip');
+
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'timeGridWeek',
+    headerToolbar: {
+      left:   'prev,next today',
+      center: 'title',
+      right:  'dayGridMonth,timeGridWeek,timeGridDay'
+    },
+    slotMinTime: '09:00:00',
+    slotMaxTime: '21:00:00',
+    slotDuration: '00:15:00',
+    snapDuration: '00:15:00',
+    allDaySlot: false,
+    nowIndicator: true,
+    businessHours: {
+      daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+      startTime: '10:00',
+      endTime: '20:00',
+    },
+    eventSources: [{
+      url: "{% url 'calendar_events' %}",
+      method: 'GET',
+      failure: function () {
+        alert('Failed to load appointments.');
+      }
+    }],
+
+    // Tooltip on hover
+    eventMouseEnter: function (info) {
+      const p = info.event.extendedProps;
+      tooltip.innerHTML = `
+        <div class="tip-service">${p.service}</div>
+        <div>${p.customer}</div>
+        <div>${p.phone}</div>
+        <div class="tip-status">${p.status}</div>
+      `;
+      tooltip.style.display = 'block';
+    },
+    eventMouseLeave: function () {
+      tooltip.style.display = 'none';
+    },
+
+    // Click → go to detail page
+    eventClick: function (info) {
+      info.jsEvent.preventDefault();
+      if (info.event.url) {
+        window.location.href = info.event.url;
+      }
+    },
+  });
+
+  // Move tooltip with mouse
+  document.addEventListener('mousemove', function (e) {
+    tooltip.style.left = (e.clientX + 15) + 'px';
+    tooltip.style.top  = (e.clientY + 15) + 'px';
+  });
+
+  calendar.render();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base_admin.html" %}
+{% block title %}Appointment #{{ appointment.pk }} — Lumina{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'appointment_list' %}" style="font-size:.85rem;color:var(--clr-muted);">← Appointments</a>
+  <h1 style="margin-top:.25rem;">Appointment #{{ appointment.pk }}</h1>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 360px;gap:1.5rem;align-items:start;">
+  <!-- Main info -->
+  <div>
+    <div class="card mb-4">
+      <div class="card-header">Appointment Details</div>
+      <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div>
+          <p class="text-muted text-sm">Service</p>
+          <p class="font-semibold">{{ appointment.service.name }}</p>
+        </div>
+        <div>
+          <p class="text-muted text-sm">Price</p>
+          <p class="font-semibold">₹{{ appointment.service.price }}</p>
+        </div>
+        <div>
+          <p class="text-muted text-sm">Date</p>
+          <p class="font-semibold">{{ appointment.date|date:"D, d M Y" }}</p>
+        </div>
+        <div>
+          <p class="text-muted text-sm">Time</p>
+          <p class="font-semibold">{{ appointment.start_time|time:"g:i A" }} – {{ appointment.end_time|time:"g:i A" }}</p>
+        </div>
+        <div>
+          <p class="text-muted text-sm">Status</p>
+          <span class="badge badge-{{ appointment.status }}">{{ appointment.get_status_display }}</span>
+        </div>
+        <div>
+          <p class="text-muted text-sm">Duration</p>
+          <p>{{ appointment.duration_display }}</p>
+        </div>
+        {% if appointment.notes %}
+        <div style="grid-column:1/-1;">
+          <p class="text-muted text-sm">Notes</p>
+          <p>{{ appointment.notes }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header">Customer</div>
+      <div class="card-body">
+        <p><strong>{{ appointment.customer.name }}</strong></p>
+        <p class="text-muted">{{ appointment.customer.phone }}</p>
+        {% if appointment.customer.email %}<p class="text-muted">{{ appointment.customer.email }}</p>{% endif %}
+        <a href="{% url 'customer_detail' appointment.customer.pk %}" class="btn btn-outline btn-sm mt-2">View Profile</a>
+      </div>
+    </div>
+
+    {% if invoice %}
+    <div class="card">
+      <div class="card-header flex justify-between items-center">
+        <span>Invoice</span>
+        <span class="badge badge-{{ invoice.payment_status }}">{{ invoice.get_payment_status_display }}</span>
+      </div>
+      <div class="card-body">
+        <p>Amount: <strong>₹{{ invoice.final_amount }}</strong></p>
+        <p class="text-muted text-sm mt-1">{{ invoice.get_payment_timing_display }}</p>
+        {% if invoice.payment_status == 'pending' %}
+        <a href="{% url 'invoice_pay' invoice.pk %}" class="btn btn-primary btn-sm mt-2">Record Payment</a>
+        {% else %}
+        <p class="mt-2 text-sm">Paid via {{ invoice.get_payment_mode_display }} on {{ invoice.paid_at|date:"d M Y, g:i A" }}</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Status update form -->
+  <div class="card">
+    <div class="card-header">Update Status</div>
+    <div class="card-body">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Status</label>
+          {{ form.status }}
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          {{ form.notes }}
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;">Update</button>
+      </form>
+
+      {% if appointment.is_cancellable %}
+      <form method="POST" action="{% url 'cancel_appointment' appointment.pk %}"
+            onsubmit="return confirm('Cancel this appointment for {{ appointment.customer.name }}?');"
+            style="margin-top:.75rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger w-full" style="justify-content:center;background:#c0392b;color:white;">
+          Cancel Appointment
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  select, textarea { width:100%;padding:.6rem .8rem;border:1.5px solid var(--clr-border);border-radius:6px;font-family:inherit;font-size:.9rem; }
+  select:focus, textarea:focus { outline:none;border-color:var(--clr-primary); }
+</style>
+{% endblock %}

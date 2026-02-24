@@ -1,0 +1,37 @@
+{% extends "base_admin.html" %}
+{% block title %}Record Payment — Lumina{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'invoice_detail' invoice.pk %}" style="font-size:.85rem;color:var(--clr-muted);">← Invoice</a>
+  <h1 style="margin-top:.25rem;">Record Payment</h1>
+</div>
+<div class="card" style="max-width:440px;">
+  <div class="card-body">
+    <div style="background:var(--clr-surface);border-radius:8px;padding:1rem;margin-bottom:1.5rem;">
+      <p class="text-muted text-sm">Customer</p>
+      <p class="font-semibold">{{ invoice.appointment.customer.name }}</p>
+      <p class="text-muted text-sm mt-2">Amount Due</p>
+      <p style="font-size:1.6rem;font-weight:700;color:var(--clr-primary);">₹{{ invoice.final_amount }}</p>
+    </div>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select name="payment_mode" class="form-control">
+          <option value="cash">Cash</option>
+          <option value="upi">UPI</option>
+          <option value="card">Card</option>
+          <option value="online">Online</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:.8rem;margin-top:.5rem;">
+        Confirm Payment ✓
+      </button>
+    </form>
+  </div>
+</div>
+<style>
+  select { width:100%;padding:.6rem .8rem;border:1.5px solid var(--clr-border);border-radius:6px;font-family:inherit;font-size:.9rem; }
+  select:focus { outline:none;border-color:var(--clr-primary); }
+</style>
+{% endblock %}

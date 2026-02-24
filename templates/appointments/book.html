@@ -1,0 +1,241 @@
+{% extends "base_public.html" %}
+{% block title %}Book an Appointment — Lumina{% endblock %}
+
+{% block extra_style %}
+.booking-page {
+  padding: 4rem 0;
+  min-height: 80vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.booking-card {
+  background: var(--clr-white);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 40px rgba(0,0,0,.1);
+  width: 100%;
+  max-width: 680px;
+  overflow: hidden;
+}
+.booking-header {
+  background: var(--clr-dark);
+  padding: 2rem 2.5rem;
+  color: white;
+}
+.booking-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  color: var(--clr-primary);
+}
+.booking-header p { color: #bbb; margin-top: .4rem; font-size: .9rem; }
+.booking-body { padding: 2rem 2.5rem; }
+.section-divider {
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--clr-muted);
+  margin: 1.75rem 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--clr-border);
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.slot-section { margin-top: 1rem; }
+.slot-section-label { font-size: .85rem; font-weight: 500; margin-bottom: .5rem; }
+#slot-area { min-height: 60px; }
+.selected-slot-display {
+  font-size: .875rem;
+  color: var(--clr-success);
+  font-weight: 500;
+  margin-top: .5rem;
+}
+@media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } .booking-body { padding: 1.5rem; } }
+{% endblock %}
+
+{% block content %}
+<div class="booking-page">
+  <div class="container">
+  <div class="booking-card">
+    <div class="booking-header">
+      <h1>Book Your Visit</h1>
+      <p>Select a service, pick a date, and choose your slot — it's that simple.</p>
+    </div>
+    <div class="booking-body">
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="POST" id="booking-form">
+        {% csrf_token %}
+
+        <p class="section-divider">Your Details</p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="name" class="form-control" value="{{ form.name.value|default:'' }}" placeholder="Jane Smith" required>
+            {% if form.name.errors %}<p class="form-error">{{ form.name.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" name="phone" class="form-control" value="{{ form.phone.value|default:'' }}" placeholder="9876543210" required>
+            {% if form.phone.errors %}<p class="form-error">{{ form.phone.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email <span class="text-muted">(optional)</span></label>
+          <input type="email" name="email" class="form-control" value="{{ form.email.value|default:'' }}" placeholder="jane@example.com">
+        </div>
+
+        <p class="section-divider">Appointment</p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Service *</label>
+            <select name="service" id="service-select" class="form-control" required>
+              <option value="">Choose a service</option>
+              {% for service in services %}
+              <option value="{{ service.pk }}"
+                {% if form.service.value|stringformat:"s" == service.pk|stringformat:"s" %}selected{% endif %}
+                data-duration="{{ service.duration_minutes }}"
+                data-price="{{ service.price }}">
+                {{ service.name }} — ₹{{ service.price }} ({{ service.formatted_duration }})
+              </option>
+              {% endfor %}
+            </select>
+            {% if form.service.errors %}<p class="form-error">{{ form.service.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" name="date" id="date-input" class="form-control" value="{{ form.date.value|default:'' }}" required>
+            {% if form.date.errors %}<p class="form-error">{{ form.date.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+
+        <!-- SLOT PICKER -->
+        <div class="slot-section">
+          <p class="slot-section-label">Available Time Slots *</p>
+          <div id="slot-area">
+            <p class="slot-empty">Select a service and date to see available slots.</p>
+          </div>
+          <input type="hidden" name="start_time" id="start-time-input">
+          <p class="selected-slot-display" id="selected-slot-label" style="display:none;"></p>
+          {% if form.start_time.errors %}<p class="form-error">{{ form.start_time.errors.0 }}</p>{% endif %}
+        </div>
+
+        <p class="section-divider">Payment</p>
+        <div class="form-group">
+          <label>Payment Preference</label>
+          <select name="payment_mode" class="form-control">
+            <option value="pay_at_salon">Pay at Salon</option>
+            <option value="prepaid">Pay Now (Online)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Special Requests <span class="text-muted">(optional)</span></label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="Anything we should know?">{{ form.notes.value|default:'' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:.8rem;font-size:1rem;margin-top:.5rem;">
+          Confirm Booking →
+        </button>
+      </form>
+    </div>
+  </div>
+  </div>
+</div>
+
+<script>
+  const serviceSelect = document.getElementById('service-select');
+  const dateInput = document.getElementById('date-input');
+  const slotArea = document.getElementById('slot-area');
+  const startTimeInput = document.getElementById('start-time-input');
+  const selectedSlotLabel = document.getElementById('selected-slot-label');
+
+  // Set min date to today
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.setAttribute('min', today);
+
+  function resetSlots() {
+    startTimeInput.value = '';
+    selectedSlotLabel.style.display = 'none';
+  }
+
+  function fetchSlots() {
+    const service = serviceSelect.value;
+    const date = dateInput.value;
+    if (!service || !date) {
+      slotArea.innerHTML = '<p class="slot-empty">Select a service and date to see available slots.</p>';
+      resetSlots();
+      return;
+    }
+
+    slotArea.innerHTML = '<p class="slot-loading">Loading available slots...</p>';
+    resetSlots();
+
+    fetch(`/book/slots/?service=${service}&date=${date}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) {
+          slotArea.innerHTML = `<p class="slot-empty">${data.error}</p>`;
+          return;
+        }
+        if (!data.slots || data.slots.length === 0) {
+          slotArea.innerHTML = '<p class="slot-empty">No slots available for this date. Please try another day.</p>';
+          return;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'slot-grid';
+
+        data.slots.forEach(slot => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slot-btn';
+          btn.textContent = slot.label;
+          btn.dataset.start = slot.start;
+          btn.dataset.end = slot.end;
+
+          btn.addEventListener('click', () => {
+            // Deselect all
+            grid.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            startTimeInput.value = slot.start;
+            selectedSlotLabel.textContent = `✓ Selected: ${slot.label} – ${slot.end}`;
+            selectedSlotLabel.style.display = 'block';
+          });
+
+          grid.appendChild(btn);
+        });
+
+        slotArea.innerHTML = '';
+        slotArea.appendChild(grid);
+      })
+      .catch(() => {
+        slotArea.innerHTML = '<p class="slot-empty">Failed to load slots. Please try again.</p>';
+      });
+  }
+
+  serviceSelect.addEventListener('change', fetchSlots);
+  dateInput.addEventListener('change', fetchSlots);
+
+  // Validate slot selected on submit
+  document.getElementById('booking-form').addEventListener('submit', (e) => {
+    if (!startTimeInput.value) {
+      e.preventDefault();
+      slotArea.insertAdjacentHTML('afterend', '<p class="form-error" id="slot-error">Please select a time slot.</p>');
+    }
+    const existingError = document.getElementById('slot-error');
+    if (existingError) existingError.remove();
+  });
+</script>
+{% endblock %}

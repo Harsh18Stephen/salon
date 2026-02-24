@@ -1,0 +1,41 @@
+{% extends "base_admin.html" %}
+{% block title %}INV-{{ invoice.pk|stringformat:"04d" }} — Lumina{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'invoice_list' %}" style="font-size:.85rem;color:var(--clr-muted);">← Invoices</a>
+  <h1 style="margin-top:.25rem;">INV-{{ invoice.pk|stringformat:"04d" }}</h1>
+</div>
+<div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start;">
+  <div class="card">
+    <div class="card-header">Invoice Details</div>
+    <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div><p class="text-muted text-sm">Customer</p><p class="font-semibold">{{ invoice.appointment.customer.name }}</p></div>
+      <div><p class="text-muted text-sm">Phone</p><p class="font-semibold">{{ invoice.appointment.customer.phone }}</p></div>
+      <div><p class="text-muted text-sm">Service</p><p class="font-semibold">{{ invoice.appointment.service.name }}</p></div>
+      <div><p class="text-muted text-sm">Appointment</p><p class="font-semibold">{{ invoice.appointment.date|date:"d M Y" }} at {{ invoice.appointment.start_time|time:"g:i A" }}</p></div>
+      <div><p class="text-muted text-sm">Amount</p><p class="font-semibold">₹{{ invoice.amount }}</p></div>
+      {% if invoice.discount %}<div><p class="text-muted text-sm">Discount</p><p class="font-semibold" style="color:var(--clr-success);">-₹{{ invoice.discount }}</p></div>{% endif %}
+      <div><p class="text-muted text-sm">Final Amount</p><p style="font-size:1.4rem;font-weight:700;color:var(--clr-primary);">₹{{ invoice.final_amount }}</p></div>
+      <div><p class="text-muted text-sm">Status</p><span class="badge badge-{{ invoice.payment_status }}">{{ invoice.get_payment_status_display }}</span></div>
+      {% if invoice.paid_at %}
+      <div><p class="text-muted text-sm">Paid On</p><p class="font-semibold">{{ invoice.paid_at|date:"d M Y, g:i A" }}</p></div>
+      <div><p class="text-muted text-sm">Method</p><p class="font-semibold">{{ invoice.get_payment_mode_display }}</p></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Actions</div>
+    <div class="card-body">
+      {% if invoice.payment_status == 'pending' %}
+      <a href="{% url 'invoice_pay' invoice.pk %}" class="btn btn-primary w-full" style="justify-content:center;">Record Payment →</a>
+      {% else %}
+      <p style="color:var(--clr-success);font-weight:600;">✓ Payment complete</p>
+      {% endif %}
+      <a href="{% url 'invoice_pdf' invoice.pk %}" class="btn btn-outline w-full mt-2" style="justify-content:center;">
+        ↓ Download PDF Invoice
+      </a>
+      <a href="{% url 'appointment_detail' invoice.appointment.pk %}" class="btn btn-outline w-full mt-2" style="justify-content:center;">View Appointment</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

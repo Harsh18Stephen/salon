@@ -1,0 +1,43 @@
+{% extends "base_admin.html" %}
+{% block title %}Services — Lumina{% endblock %}
+{% block content %}
+<div class="page-header flex justify-between items-center">
+  <div><h1>Services</h1><p>Manage your service catalog</p></div>
+  {% if request.user.is_superuser or perms.services.add_service %}
+  <a href="{% url 'service_add' %}" class="btn btn-primary">+ Add Service</a>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Service</th><th>Duration</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in services %}
+        <tr>
+          <td><strong>{{ s.name }}</strong><br><span class="text-muted text-sm">{{ s.description|truncatewords:8 }}</span></td>
+          <td>{{ s.formatted_duration }}</td>
+          <td>₹{{ s.price }}</td>
+          <td>
+            {% if s.is_active %}
+              <span class="badge badge-confirmed">Active</span>
+            {% else %}
+              <span class="badge badge-cancelled">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="flex gap-2">
+              <a href="{% url 'service_edit' s.pk %}" class="btn btn-outline btn-sm">Edit</a>
+              <a href="{% url 'service_toggle' s.pk %}" class="btn btn-outline btn-sm">
+                {% if s.is_active %}Deactivate{% else %}Activate{% endif %}
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;color:var(--clr-muted);padding:2rem;">No services yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

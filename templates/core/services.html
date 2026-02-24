@@ -1,0 +1,44 @@
+{% extends "base_public.html" %}
+{% block title %}Our Services — Lumina{% endblock %}
+{% block extra_style %}
+.services-page { padding: 4rem 0; }
+.services-page h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; text-align: center; margin-bottom: .5rem; }
+.services-page .subtitle { text-align: center; color: var(--clr-muted); margin-bottom: 3rem; }
+.services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+.service-card { background: var(--clr-white); border-radius: var(--radius); padding: 1.75rem; box-shadow: var(--shadow); border-top: 3px solid var(--clr-primary); }
+.service-card h3 { font-size: 1.1rem; margin-bottom: .5rem; }
+.service-card p { color: var(--clr-muted); font-size: .875rem; margin-bottom: 1.25rem; }
+.service-meta { display: flex; align-items: center; justify-content: space-between; }
+.service-price { font-size: 1.4rem; font-weight: 700; color: var(--clr-primary); }
+.service-dur { font-size: .8rem; color: var(--clr-muted); background: var(--clr-surface); padding: .25rem .65rem; border-radius: 20px; }
+.cta-banner { background: var(--clr-dark); text-align: center; padding: 4rem 2rem; margin-top: 4rem; }
+.cta-banner h2 { font-family: 'Playfair Display', serif; color: var(--clr-primary); font-size: 2rem; margin-bottom: 1rem; }
+.cta-banner p { color: #bbb; margin-bottom: 1.5rem; }
+{% endblock %}
+{% block content %}
+<div class="services-page">
+  <div class="container">
+    <h1>Our Services</h1>
+    <p class="subtitle">Premium beauty services crafted with expertise and care</p>
+    <div class="services-grid">
+      {% for service in services %}
+      <div class="service-card">
+        <h3>{{ service.name }}</h3>
+        <p>{{ service.description|default:"Expert service tailored to your needs." }}</p>
+        <div class="service-meta">
+          <span class="service-price">₹{{ service.price }}</span>
+          <span class="service-dur">{{ service.formatted_duration }}</span>
+        </div>
+      </div>
+      {% empty %}
+      <p style="grid-column:1/-1;text-align:center;color:var(--clr-muted);">Services coming soon.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<div class="cta-banner">
+  <h2>Ready to book?</h2>
+  <p>Choose your service, pick your slot — done in 60 seconds.</p>
+  <a href="{% url 'book' %}" class="btn btn-primary" style="font-size:1rem;padding:.8rem 2.5rem;">Book an Appointment</a>
+</div>
+{% endblock %}

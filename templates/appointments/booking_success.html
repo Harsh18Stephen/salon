@@ -1,0 +1,29 @@
+{% extends "base_public.html" %}
+{% block title %}Booking Confirmed — Lumina{% endblock %}
+{% block content %}
+<div style="min-height:70vh;display:flex;align-items:center;justify-content:center;padding:3rem 1rem;">
+  <div style="text-align:center;max-width:500px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:var(--clr-primary);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2rem;">✓</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:.75rem;">You're booked!</h1>
+    {% if appointment %}
+    <div style="background:var(--clr-white);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);text-align:left;margin:1.5rem 0;">
+      <p><strong>Service:</strong> {{ appointment.service.name }}</p>
+      <p><strong>Date:</strong> {{ appointment.date|date:"D, d M Y" }}</p>
+      <p><strong>Time:</strong> {{ appointment.start_time|time:"g:i A" }} – {{ appointment.end_time|time:"g:i A" }}</p>
+      <p><strong>Name:</strong> {{ appointment.customer.name }}</p>
+      {% if appointment.invoice %}
+      <p><strong>Payment:</strong>
+        {% if appointment.invoice.payment_status == 'paid' %}
+          <span class="badge badge-paid">Paid ✓</span>
+        {% else %}
+          Pay at salon (₹{{ appointment.invoice.final_amount }})
+        {% endif %}
+      </p>
+      {% endif %}
+    </div>
+    {% endif %}
+    <p style="color:var(--clr-muted);margin-bottom:1.5rem;">We look forward to seeing you! If you need to reschedule, please call us.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">Back to Home</a>
+  </div>
+</div>
+{% endblock %}

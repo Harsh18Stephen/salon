@@ -1,0 +1,45 @@
+{% extends "base_admin.html" %}
+{% block title %}{{ customer.name }} — Lumina{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'customer_list' %}" style="font-size:.85rem;color:var(--clr-muted);">← Customers</a>
+  <h1 style="margin-top:.25rem;">{{ customer.name }}</h1>
+</div>
+<div style="display:grid;grid-template-columns:300px 1fr;gap:1.5rem;align-items:start;">
+  <div class="card">
+    <div class="card-header">Profile</div>
+    <div class="card-body">
+      <p class="text-muted text-sm">Phone</p><p class="font-semibold mb-4">{{ customer.phone }}</p>
+      {% if customer.email %}<p class="text-muted text-sm">Email</p><p class="font-semibold mb-4">{{ customer.email }}</p>{% endif %}
+      <p class="text-muted text-sm">Total Visits</p><p class="font-semibold mb-4">{{ customer.total_visits }}</p>
+      <p class="text-muted text-sm">Total Spent</p><p class="font-semibold mb-4">₹{{ customer.total_spent }}</p>
+      <p class="text-muted text-sm">Last Visit</p><p class="font-semibold">{{ customer.last_visit|date:"d M Y"|default:"—" }}</p>
+      <p class="text-muted text-sm mt-4">Customer Since</p><p class="font-semibold">{{ customer.created_at|date:"d M Y" }}</p>
+      {% if customer.notes %}
+      <hr style="margin:1rem 0;border:none;border-top:1px solid var(--clr-border);">
+      <p class="text-muted text-sm">Notes</p><p>{{ customer.notes }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Appointment History</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Service</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for appt in appointments %}
+          <tr>
+            <td>{{ appt.date|date:"d M Y" }}<br><span class="text-muted text-sm">{{ appt.start_time|time:"g:i A" }}</span></td>
+            <td>{{ appt.service.name }}</td>
+            <td><span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span></td>
+            <td><a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-outline btn-sm">View</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center;color:var(--clr-muted);padding:2rem;">No appointments yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
